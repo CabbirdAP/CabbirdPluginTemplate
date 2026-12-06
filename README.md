@@ -59,7 +59,7 @@ pwsh -NoProfile -File .temp/check_plugin_i18n.ps1 -Plugin MyPlugin
 本仓库的在线示例源与 Anomaly 一样，直接托管在默认分支：
 
 ```text
-https://raw.githubusercontent.com/CabbirdAP/PluginTemplate/main/pluginmaster.json
+https://raw.githubusercontent.com/CabbirdAP/CabbirdPluginTemplate/main/pluginmaster.json
 ```
 
 其中的条目对应本仓库已发布的 `v1.0.0` 示例 ZIP，可在 Cabbird 的 **插件 → 第三方插件** 添加此地址
