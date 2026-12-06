@@ -3,7 +3,7 @@
   "id": "com.example.my-plugin",
   "name": "My Plugin",
   "description": "Displays the number of game updates since this plugin started",
-  "author": "Your Name",
+  "author": "CabbirdAP",
   "license": "AGPL-3.0-only",
   "version": "1.0.0",
   "entry": "plugin.dll",

@@ -31,6 +31,9 @@ cmake --build --preset windows-relwithdebinfo --target MyPlugin
 ```
 
 构建目录是 `.build/windows-vs2022`，可分发 ZIP 与 `pluginmaster.json` 在 `dist/`
+根目录的 [`pluginmaster.json`](pluginmaster.json) 是可编辑的插件源模板，打包脚本读取它，
+从 manifest 更新名称、ID、版本、作者、描述、游戏和 ABI，并按发布仓库生成实际下载地址
+`Punchline`、`Tags`、`IconUrl` 和 `AcceptsFeedback` 保留模板中的配置
 打包脚本通过 SDK 安装规则暂存 DLL 和数据，再运行官方 `cabbird-plugin validate`
 ZIP 根目录直接包含 `plugin.dll`、`manifest.json` 与 `locales/`，不包含 `.lib`、`.exp` 或 `.pdb`
 手动安装时，将 ZIP 内容解压到运行包的 `Cabbird/plugins/MyPlugin/`，然后在已安装列表启用
@@ -53,6 +56,15 @@ pwsh -NoProfile -File .temp/check_plugin_i18n.ps1 -Plugin MyPlugin
 
 ## 发布与插件源
 
+本仓库的在线示例源与 Anomaly 一样，直接托管在默认分支：
+
+```text
+https://raw.githubusercontent.com/CabbirdAP/PluginTemplate/main/pluginmaster.json
+```
+
+其中的条目对应本仓库已发布的 `v1.0.0` 示例 ZIP，可在 Cabbird 的 **插件 → 第三方插件** 添加此地址
+修改根目录索引时，先上传 ZIP，确认下载可用，再更新条目的版本与地址
+
 GitHub Actions 会在 push、PR 和手动运行时构建，产出 `plugin-windows-x64` artifact
 更新 manifest 版本后推送对应标签，例如：
 
@@ -63,7 +75,8 @@ git push origin v1.0.0
 
 标签必须与 manifest 版本完全一致，否则发布失败
 工作流会创建 GitHub Release，上传 `com.example.my-plugin-1.0.0.zip` 和 `pluginmaster.json`
-两者均根据当前 manifest 与仓库名生成，复制模板后无需修改下载地址
+发布产物中的条目根据根目录模板、当前 manifest 与仓库名生成
+复制模板后，`dist/pluginmaster.json` 的版本和下载地址会自动适配新仓库
 升级 SDK 时同步更新工作流中的 `CABBIRD_SDK_TAG`
 
 发布稳定版本后，用户在 Cabbird 的 **插件 → 第三方插件** 中添加：
@@ -75,11 +88,12 @@ https://github.com/OWNER/REPOSITORY/releases/latest/download/pluginmaster.json
 这是 JSON 目录直链，不能用仓库首页代替
 目录中的 ZIP 链接固定到具体版本，源刷新后可以发现新版本
 预发布版本不会成为 `latest`；测试源可使用该标签下的 `pluginmaster.json` 资产直链
+如果使用默认分支的 raw 地址作为源，发布后将 `dist/pluginmaster.json` 的内容更新到根目录
 
 如需收录到 Cabbird 预置目录，把 Release 中生成的条目提交到
 [主仓库的 pluginmaster.json](https://github.com/CabbirdAP/Cabbird/blob/main/pluginmaster.json)
 更新时替换相同 `InternalName` 的条目，保留其他作者的插件
-本模板不会自动进入公共目录，也不会在创建仓库时发布示例版本
+Cabbird 预置目录已收录本仓库的示例；从模板创建的新插件需发布后自行提交收录
 
 ## 参考
 

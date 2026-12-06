@@ -16,6 +16,12 @@ try {
     $version = $manifest.version
     if (-not $Tag) { $Tag = "v$version" }
     if ($Tag -cne "v$version") { throw "Tag $Tag must match manifest version v$version" }
+    $catalog = Get-Content pluginmaster.json -Raw | ConvertFrom-Json -AsHashtable -NoEnumerate
+    if ($catalog -isnot [Array] -or $catalog.Count -ne 1 -or
+        $catalog[0] -isnot [Collections.IDictionary]) {
+        throw 'pluginmaster.json must be an array containing the single plugin built by this template'
+    }
+    $entry = $catalog[0]
 
     # The SDK installer includes the DLL and package data, excluding linker/debug outputs
     cmake --install $BuildDirectory --config RelWithDebInfo --prefix .temp/stage --component GameRuntime
@@ -31,20 +37,16 @@ try {
     if (Test-Path -LiteralPath $archive) { Remove-Item -LiteralPath $archive }
     [IO.Compression.ZipFile]::CreateFromDirectory($package, $archive)
     $download = "https://github.com/$Repository/releases/download/$Tag/$archiveName"
-    $entry = [ordered]@{
-        Name = $manifest.name
-        InternalName = $manifest.id
-        Version = $version
-        Author = $manifest.author
-        Punchline = $manifest.description
-        Description = $manifest.description
-        Games = @($manifest.games)
-        ApiMajor = $manifest.api.major
-        Tags = @()
-        RepoUrl = "https://github.com/$Repository"
-        DownloadLinkInstall = $download
-        DownloadLinkUpdate = $download
-    }
+    $entry.Name = $manifest.name
+    $entry.InternalName = $manifest.id
+    $entry.Version = $version
+    $entry.Author = $manifest.author
+    $entry.Description = $manifest.description
+    $entry.Games = @($manifest.games)
+    $entry.ApiMajor = $manifest.api.major
+    $entry.RepoUrl = "https://github.com/$Repository"
+    $entry.DownloadLinkInstall = $download
+    $entry.DownloadLinkUpdate = $download
     ConvertTo-Json -InputObject @($entry) -Depth 8 |
         Set-Content -LiteralPath (Join-Path $output 'pluginmaster.json') -Encoding utf8NoBOM
     Write-Host "Packaged $archive"
